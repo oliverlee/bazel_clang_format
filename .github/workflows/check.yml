@@ -71,9 +71,8 @@ jobs:
         bazel_version:
           - latest
           - 9.x
+          - 8.x
           - 7.x
-          - 6.x
-          - 5.x
     steps:
       - uses: actions/checkout@v4
       - shell: bash
