@@ -27,7 +27,7 @@ jobs:
             errors: 0
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - shell: bash
         run: |
           set -euxo pipefail
@@ -56,7 +56,7 @@ jobs:
           - format-config
           - format-ignore
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - shell: bash
         run: |
           cd example/${{ matrix.example }}
@@ -74,7 +74,7 @@ jobs:
           - 8.x
           - 7.x
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - shell: bash
         env:
           USE_BAZEL_VERSION: ${{ matrix.bazel_version }}
@@ -99,6 +99,6 @@ jobs:
       - fix-format
       - bazel-version
     steps:
-      - uses: re-actors/alls-green@release/v1
+      - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:
           jobs: ${{ toJSON(needs) }}
