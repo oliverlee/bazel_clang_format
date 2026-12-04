@@ -132,12 +132,6 @@ jobs:
         run: |
           cd example/default
 
-          version=${{ matrix.bazel_version }}
-
-          if [[ "$version" == latest || "$version" < 7 ]]; then
-            sed -i '/enable_bzlmod/d' .bazelrc
-          fi
-
           bazel build --config=clang-format-fix
 
   # https://emmer.dev/blog/skippable-github-status-checks-aren-t-really-required/

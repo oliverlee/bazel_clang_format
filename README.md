@@ -25,29 +25,6 @@ bazel_dep(
 
 </details>
 
-<details><summary>WORKSPACE</summary>
-
-```starlark
-# //:WORKSPACE.bazel
-load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_repository")
-
-BAZEL_CLANG_FORMAT_COMMIT = ...
-
-http_repository(
-    name = "bazel_clang_format",
-    integrity = ...,
-    strip_prefix = "bazel_clang_format-{commit}".format(
-        commit = BAZEL_CLANG_FORMAT_COMMIT,
-    ),
-    url = "https://github.com/oliverlee/bazel_clang_format/archive/{commit}.tar.gz".format(
-        commit = BAZEL_CLANG_FORMAT_COMMIT,
-    ),
-)
-```
-
-</details>
-
-
 ```starlark
 # //:.bazelrc
 build:clang-format --aspects=@bazel_clang_format//:defs.bzl%check_aspect
@@ -79,12 +56,23 @@ repo.
 
 To specify a specific binary (e.g. `clang-format` is specified by a hermetic
 toolchain like [this](https://github.com/grailbio/bazel-toolchain)), update the
-build setting in `.bazelrc`.
+module dependencies and build setting.
+
+```starlark
+# //:MODULE.bazel
+bazel_dep(name = "toolchains_llvm", version = "1.6.0")
+
+llvm = use_extension("@toolchains_llvm//toolchain/extensions:llvm.bzl", "llvm")
+llvm.toolchain(llvm_version = "18.1.8")
+use_repo(llvm, "llvm_toolchain")
+
+register_toolchains("@llvm_toolchain//:all")
+```
 
 ```Starlark
 # //:.bazelrc
 build:clang-format-base --output_groups=report
-build:clang-format-base --@bazel_clang_format//:binary=@llvm18//:clang-format
+build:clang-format-base --@bazel_clang_format//:binary=@llvm_toolchain//:clang-format
 
 build:clang-format --aspects=@bazel_clang_format//:defs.bzl%check_aspect
 
