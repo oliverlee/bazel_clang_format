@@ -1,0 +1,21 @@
+name: publish
+
+on:
+  release:
+    types: [published]
+  # retry a failed publish from the GitHub UI
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        required: true
+        type: string
+
+jobs:
+  publish:
+    uses: digiboys/bazel-registry/.github/workflows/publish.yml@main
+    with:
+      tag_name: ${{ inputs.tag_name || github.event.release.tag_name }}
+    permissions:
+      contents: write
+    secrets:
+      registry_token: ${{ secrets.DIGIBOYS_REGISTRY_TOKEN }}
