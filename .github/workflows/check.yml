@@ -63,6 +63,57 @@ jobs:
           bazel build --config=clang-format-fix
           bazel build --config=clang-format
 
+  clang-format-version:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - clang: 17
+            os: ubuntu-latest
+          - clang: 18
+            os: ubuntu-latest
+          - clang: 18
+            os: macos-latest
+          - clang: 19
+            os: ubuntu-latest
+          - clang: 20
+            os: ubuntu-latest
+          - clang: 21
+            os: ubuntu-latest
+          - clang: 22
+            os: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install clang-format ${{ matrix.clang }} on Ubuntu
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y clang-format-${{ matrix.clang }}
+          mkdir -p "$RUNNER_TEMP/clang-format"
+          ln -s "$(command -v clang-format-${{ matrix.clang }})" \
+            "$RUNNER_TEMP/clang-format/clang-format"
+          echo "$RUNNER_TEMP/clang-format" >> "$GITHUB_PATH"
+      - name: Install clang-format ${{ matrix.clang }} on macOS
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euxo pipefail
+          brew install llvm@${{ matrix.clang }}
+          echo "$(brew --prefix llvm@${{ matrix.clang }})/bin" >> "$GITHUB_PATH"
+      - name: Check formatting
+        shell: bash
+        run: |
+          set -euxo pipefail
+          clang-format --version
+          cd example/default
+          if bazel build --config=clang-format //... 2>&1 | tee log; then
+            exit 1
+          fi
+          [[ $(grep -c "Wclang-format-violations" log) -eq 3 ]]
+
   bazel-version:
     runs-on: ubuntu-latest
     strategy:
@@ -97,6 +148,7 @@ jobs:
     needs:
       - check-format
       - fix-format
+      - clang-format-version
       - bazel-version
     steps:
       - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0

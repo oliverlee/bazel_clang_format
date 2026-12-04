@@ -152,5 +152,5 @@ build:clang-format-base --@bazel_clang_format//:ignore=//:clang-format-ignore
 
 ## Requirements
 
-- Bazel 5.x
-- ClangFormat 14
+- Bazel 7.x or newer.
+- Clang-format 17–22 are tested.
