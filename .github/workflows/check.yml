@@ -15,8 +15,10 @@ jobs:
       matrix:
         os:
           - ubuntu-latest
-          - macos-latest
+          - macos-15
         include:
+          - os: macos-15
+            clang: 18
           - example: default
             errors: 3
           - example: format-binary
@@ -28,6 +30,15 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Use preinstalled clang-format ${{ matrix.clang }} on macOS
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euxo pipefail
+          llvm_bin="$(brew --prefix llvm@${{ matrix.clang }})/bin"
+          test -x "$llvm_bin/clang-format"
+          echo "$llvm_bin" >> "$GITHUB_PATH"
+          echo "build --action_env=PATH=$llvm_bin:$PATH" >> "$HOME/.bazelrc"
       - shell: bash
         run: |
           set -euxo pipefail
@@ -74,7 +85,7 @@ jobs:
           - clang: 18
             os: ubuntu-latest
           - clang: 18
-            os: macos-latest
+            os: macos-15
           - clang: 19
             os: ubuntu-latest
           - clang: 20
@@ -96,13 +107,15 @@ jobs:
           ln -s "$(command -v clang-format-${{ matrix.clang }})" \
             "$RUNNER_TEMP/clang-format/clang-format"
           echo "$RUNNER_TEMP/clang-format" >> "$GITHUB_PATH"
-      - name: Install clang-format ${{ matrix.clang }} on macOS
+      - name: Use preinstalled clang-format ${{ matrix.clang }} on macOS
         if: runner.os == 'macOS'
         shell: bash
         run: |
           set -euxo pipefail
-          brew install llvm@${{ matrix.clang }}
-          echo "$(brew --prefix llvm@${{ matrix.clang }})/bin" >> "$GITHUB_PATH"
+          llvm_bin="$(brew --prefix llvm@${{ matrix.clang }})/bin"
+          test -x "$llvm_bin/clang-format"
+          echo "$llvm_bin" >> "$GITHUB_PATH"
+          echo "build --action_env=PATH=$llvm_bin:$PATH" >> "$HOME/.bazelrc"
       - name: Check formatting
         shell: bash
         run: |
