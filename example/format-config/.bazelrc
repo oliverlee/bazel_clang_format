@@ -1,5 +1,3 @@
-common --enable_bzlmod=false
-
 build:clang-format-base --@bazel_clang_format//:config=//:clang-format-config
 build:clang-format-base --output_groups=report
 build:clang-format-base --keep_going

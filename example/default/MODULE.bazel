@@ -1,0 +1,9 @@
+module(name = "bazel_clang_format_default_example")
+
+bazel_dep(name = "bazel_clang_format", version = "0.0.0")
+bazel_dep(name = "rules_cc", version = "0.2.17")
+
+local_path_override(
+    module_name = "bazel_clang_format",
+    path = "../..",
+)
