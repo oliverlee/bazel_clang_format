@@ -46,7 +46,7 @@ jobs:
           cd example/${{ matrix.example }}
 
           if bazel build \
-               --config=clang-format \
+               --config clang-format \
                --color=yes \
                //... 2>&1 | tee log; then
             [[ ${{ matrix.errors }} -eq 0 ]]
@@ -71,8 +71,8 @@ jobs:
       - shell: bash
         run: |
           cd example/${{ matrix.example }}
-          bazel build --config=clang-format-fix
-          bazel build --config=clang-format
+          bazel build --config clang-format-fix
+          bazel build --config clang-format
 
   clang-format-version:
     runs-on: ${{ matrix.os }}
@@ -122,10 +122,22 @@ jobs:
           set -euxo pipefail
           clang-format --version
           cd example/default
-          if bazel build --config=clang-format //... 2>&1 | tee log; then
+          if bazel build \
+               --config clang-format \
+               --build_event_json_file=build-events.json \
+               //...; then
             exit 1
           fi
-          [[ $(grep -c "Wclang-format-violations" log) -eq 3 ]]
+          jq -s -e '
+            [ .[] | select(.action? != null) | .action | select(.success == false) ] as $failed
+            | ([ .[] | select(.finished? != null) | .finished.exitCode ] | last // 0) != 0
+              and ($failed | length) == 3
+              and all($failed[]; .type == "ClangFormat")
+              and ([ $failed[]
+                     | (.stderr.contents // "" | @base64d)
+                     | [scan("Wclang-format-violations")] | length ] | add) == 3
+              and ([ .[] | select(.aborted? != null) ] | length) == 0
+          ' build-events.json
 
   bazel-version:
     runs-on: ubuntu-latest
@@ -145,7 +157,7 @@ jobs:
         run: |
           cd example/default
 
-          bazel build --config=clang-format-fix
+          bazel build --config clang-format-fix
 
   # https://emmer.dev/blog/skippable-github-status-checks-aren-t-really-required/
   # https://github.com/marketplace/actions/alls-green

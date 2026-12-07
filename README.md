@@ -34,13 +34,13 @@ build:clang-format-fix --use_action_cache=false
 Check formatting with
 
 ```sh
-bazel build //... --config=clang-format
+bazel build //... --config clang-format
 ```
 
 Fix formatting with
 
 ```sh
-bazel build //... --config=clang-format-fix
+bazel build //... --config clang-format-fix
 ```
 
 This will use `clang-format` in your `PATH` and `.clang-format` defined in this
