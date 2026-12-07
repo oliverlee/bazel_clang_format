@@ -6,8 +6,6 @@ Run `clang-format` on Bazel C++ targets directly. It's like
 
 ## usage
 
-<details open><summary>MODULE</summary>
-
 ```starlark
 # //:.bazelrc
 common --registry=https://raw.githubusercontent.com/digiboys/bazel-registry/main
@@ -22,8 +20,6 @@ bazel_dep(
     dev_dependency = True
 )
 ```
-
-</details>
 
 ```starlark
 # //:.bazelrc
