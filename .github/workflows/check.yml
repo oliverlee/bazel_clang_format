@@ -32,16 +32,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Provide libtinfo5 for format-binary's LLVM 18
         if: runner.os == 'Linux' && matrix.example == 'format-binary'
-        shell: bash
         run: |
-          set -euxo pipefail
-          compat_dir="$RUNNER_TEMP/libtinfo5"
-          mkdir -p "$compat_dir"
-          deb="$compat_dir/libtinfo5.deb"
-          curl -fsSL https://security.ubuntu.com/ubuntu/pool/universe/n/ncurses/libtinfo5_6.3-2ubuntu0.3_amd64.deb -o "$deb"
-          echo "4df4288404108f1a156d014e8764a064e977e34e6d44931ab60451694c03c90d  $deb" | sha256sum --check
-          dpkg-deb -x "$deb" "$compat_dir/root"
-          echo "build --action_env=LD_LIBRARY_PATH=$compat_dir/root/lib/x86_64-linux-gnu" >> "$HOME/.bazelrc"
+          sudo apt-get update
+          sudo apt-get install --yes libtinfo5
       - name: Use preinstalled clang-format ${{ matrix.clang }} on macOS
         if: runner.os == 'macOS'
         shell: bash
@@ -82,16 +75,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Provide libtinfo5 for format-binary's LLVM 18
         if: matrix.example == 'format-binary'
-        shell: bash
         run: |
-          set -euxo pipefail
-          compat_dir="$RUNNER_TEMP/libtinfo5"
-          mkdir -p "$compat_dir"
-          deb="$compat_dir/libtinfo5.deb"
-          curl -fsSL https://security.ubuntu.com/ubuntu/pool/universe/n/ncurses/libtinfo5_6.3-2ubuntu0.3_amd64.deb -o "$deb"
-          echo "4df4288404108f1a156d014e8764a064e977e34e6d44931ab60451694c03c90d  $deb" | sha256sum --check
-          dpkg-deb -x "$deb" "$compat_dir/root"
-          echo "build --action_env=LD_LIBRARY_PATH=$compat_dir/root/lib/x86_64-linux-gnu" >> "$HOME/.bazelrc"
+          sudo apt-get update
+          sudo apt-get install --yes libtinfo5
       - shell: bash
         run: |
           cd example/${{ matrix.example }}
