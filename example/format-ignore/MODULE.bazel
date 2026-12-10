@@ -2,15 +2,8 @@ module(name = "bazel_clang_format_ignore_example")
 
 bazel_dep(name = "bazel_clang_format", version = "0.0.0")
 bazel_dep(name = "rules_cc", version = "0.2.17")
-bazel_dep(name = "toolchains_llvm", version = "1.6.0")
 
 local_path_override(
     module_name = "bazel_clang_format",
     path = "../..",
 )
-
-llvm = use_extension("@toolchains_llvm//toolchain/extensions:llvm.bzl", "llvm")
-llvm.toolchain(llvm_version = "18.1.8")
-use_repo(llvm, "llvm_toolchain")
-
-register_toolchains("@llvm_toolchain//:all")
